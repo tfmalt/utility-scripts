@@ -17,4 +17,4 @@ StandardError=journal
 SyslogIdentifier=cloudflare-ddns
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=default.target
