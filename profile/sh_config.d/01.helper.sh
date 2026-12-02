@@ -80,6 +80,19 @@ envstatus_tool_disabled() {
     grep -Fqx -- "$tool" "$config_file"
 }
 
+prepend_path_if_dir() {
+    local dir="$1"
+
+    if [ -n "$dir" ] && [ -d "$dir" ]; then
+        case ":$PATH:" in
+            *":$dir:"*) ;;
+            *)
+                PATH="$dir:$PATH"
+                ;;
+        esac
+    fi
+}
+
 # delay to set vim mode
 KEYTIMEOUT=1
 export KEYTIMEOUT ICON_OK ICON_ERR ICON_INFO ICON_WARN COL_DIM COL_BOLD

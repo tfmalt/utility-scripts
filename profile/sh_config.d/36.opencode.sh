@@ -2,19 +2,6 @@
 # shellcheck shell=bash
 # Config snippet to configure OpenCode CLI and completions
 
-prepend_path_if_dir() {
-    local dir="$1"
-
-    if [ -d "$dir" ]; then
-        case ":$PATH:" in
-            *":$dir:"*) ;;
-            *)
-                PATH="$dir:$PATH"
-                ;;
-        esac
-    fi
-}
-
 prepend_path_if_dir "$HOME/.opencode/bin"
 prepend_path_if_dir "$HOME/.local/bin"
 prepend_path_if_dir "$HOME/bin"
