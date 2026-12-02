@@ -2,7 +2,7 @@
 # shellcheck shell=bash
 # Bash prompt configuration
 
-if [[ $SHELL == *bash ]]; then
+if [ -n "${BASH_VERSION:-}" ]; then
   # Setting the different command prompts.
   GITBRANCH="\[\e[38;5;196m\]\$(__git_ps1 ' %s')\[\e[0m\]"
   case $(setuptype) in
@@ -40,9 +40,9 @@ if [[ $SHELL == *bash ]]; then
 
           PS1="\[\033[38;5;162m\][\[\033[38;5;174m\]\u@"
 
-          if [ $(hostname) == "pi" ]; then
+          if [ "$(hostname)" = "pi" ]; then
               PS1="${PS1}${PI}"
-          elif [ $(hostname) == "sigma" ]; then
+          elif [ "$(hostname)" = "sigma" ]; then
               PS1="${PS1}${SIGMA}"
           fi
 

@@ -24,9 +24,11 @@ termsize() {
 
     if [ -z "$cols" ] || [ -z "$lines" ]; then
         stty_size=$(stty size 2>/dev/null || true)
-        if [[ "$stty_size" =~ ^([0-9]+)[[:space:]]+([0-9]+)$ ]]; then
-            [ -z "$lines" ] && lines="${BASH_REMATCH[1]}"
-            [ -z "$cols" ] && cols="${BASH_REMATCH[2]}"
+        if [[ "$stty_size" =~ ^[0-9]+[[:space:]]+[0-9]+$ ]]; then
+            local stty_lines stty_cols
+            read -r stty_lines stty_cols <<< "$stty_size"
+            [ -z "$lines" ] && lines="$stty_lines"
+            [ -z "$cols" ] && cols="$stty_cols"
         fi
     fi
 

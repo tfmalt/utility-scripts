@@ -4,11 +4,10 @@
 # Configuring dircolors
 case $(uname) in
     Linux)
-        if [ "$(setuptype)" != "linux-virtual" ]; then
-            eval $(dircolors -b $HOME/.dircolors/dircolors.256dark)
+        if command -v dircolors >/dev/null 2>&1 && [ -r "$HOME/.dircolors/dircolors.256dark" ]; then
+            eval "$(dircolors -b "$HOME/.dircolors/dircolors.256dark")"
         fi
         alias ls="ls --color=auto"
-        eval $(dircolors -b $HOME/.dircolors/dircolors.256dark)
         ;;
     Darwin)
         export LSCOLORS=exGxcxdxbxefedabafacad

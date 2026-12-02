@@ -7,7 +7,7 @@
 
 if envstatus_tool_disabled "oh-my-zsh"; then
   :
-elif [[ $SHELL == *zsh ]] && [[ -d $HOME/.oh-my-zsh ]]; then
+elif [ -n "${ZSH_VERSION:-}" ] && [ -d "$HOME/.oh-my-zsh" ]; then
 
   export ZSH="$HOME/.oh-my-zsh"
 
@@ -69,6 +69,6 @@ elif [[ $SHELL == *zsh ]] && [[ -d $HOME/.oh-my-zsh ]]; then
 
   source "$ZSH/oh-my-zsh.sh"
 
-else
-  status_err "oh-my-zsh" "zsh not running ($0); setup skipped"
+elif [ -n "${ZSH_VERSION:-}" ]; then
+  status_err "oh-my-zsh" "not found at $HOME/.oh-my-zsh; setup skipped"
 fi

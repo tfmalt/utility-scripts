@@ -10,7 +10,9 @@ if ! envstatus_tool_disabled "kanban"; then
     fi
 
     if command -v kanban >/dev/null 2>&1; then
-        eval "$(kanban completion zsh 2>/dev/null)"
+        if [ -n "${ZSH_VERSION:-}" ]; then
+            eval "$(kanban completion zsh 2>/dev/null)"
+        fi
     else
         status_warn "kanban" "not found; build with: cd ~/src/vegvesen/ip-2.0/tools/kanban && cargo build"
     fi
