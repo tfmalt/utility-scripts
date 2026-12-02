@@ -19,10 +19,18 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         --profile-dir)
+            if [ $# -lt 2 ] || [ -z "$2" ]; then
+                echo "Error: --profile-dir requires a directory argument"
+                exit 1
+            fi
             CUSTOM_PROFILE_DIR="$2"
             shift 2
             ;;
         --config-dir)
+            if [ $# -lt 2 ] || [ -z "$2" ]; then
+                echo "Error: --config-dir requires a directory argument"
+                exit 1
+            fi
             CUSTOM_CONFIG_DIR="$2"
             shift 2
             ;;
@@ -367,7 +375,8 @@ elif [ -e "$COLORSCHEME_COLORS_LINK" ] && [ ! -L "$COLORSCHEME_COLORS_LINK" ]; t
     log_verbose "vim/colors exists as real directory, skipping symlink"
     echo " exists (real dir)"
 else
-    ln -sf "$COLORSCHEME_DIR/colors" "$COLORSCHEME_COLORS_LINK"
+    rm -f "$COLORSCHEME_COLORS_LINK"
+    ln -s "$COLORSCHEME_DIR/colors" "$COLORSCHEME_COLORS_LINK"
     log_verbose "Created symlink: vim/colors -> awesome-vim-colorschemes/colors"
     echo " Done"
 fi
