@@ -6,8 +6,8 @@
 # License: MIT
 #
 setuptype() {
-    if (( $EUID == 0 )); then
-        if [[ $container == "lxc" ]]; then
+    if (( EUID == 0 )); then
+        if [[ "${container:-}" == "lxc" ]]; then
           echo "lxc"
           return
         fi
@@ -25,7 +25,8 @@ setuptype() {
 
         # Try systemd-detect-virt first (more reliable and doesn't require elevated permissions)
         if command -v systemd-detect-virt >/dev/null 2>&1; then
-            local virt=$(systemd-detect-virt 2>/dev/null)
+            local virt
+            virt=$(systemd-detect-virt 2>/dev/null)
             if [[ -n "$virt" && "$virt" != "none" ]]; then
                 echo "linux-virtual"
                 return
@@ -35,12 +36,12 @@ setuptype() {
         # Check for Raspberry Pi
         if [[ $(uname -n) == "pi" ]] || [[ -f /proc/device-tree/model ]] && grep -qi "raspberry pi" /proc/device-tree/model 2>/dev/null; then
             echo "linux-rpi"
-            export MALT_SETUPTYPE="Raspberry Pi"
             return
         fi
 
         # Fallback to dmesg with error handling (may require elevated permissions)
-        local dmesg_output=$(dmesg 2>/dev/null)
+        local dmesg_output
+        dmesg_output=$(dmesg 2>/dev/null)
         if [[ -n "$dmesg_output" ]]; then
             if echo "$dmesg_output" | grep -q "Booting paravirtualized kernel on bare hardware"; then
                 echo "linux-server"

@@ -83,7 +83,7 @@ envstatus() {
 
     _is_known_tool() {
         case "$1" in
-            mise|node|cargo|platformio|opencode|claude|gh|direnv|kanban|hass|ssh-agent|homebrew|cloudflare|transmission|profile|starship|oh-my-zsh|vim-colors)
+            mise|node|cargo|platformio|opencode|claude|gh|az|direnv|kanban|hass|ssh-agent|homebrew|cloudflare|transmission|profile|starship|oh-my-zsh|vim-colors)
                 return 0
                 ;;
             *)
@@ -125,7 +125,7 @@ envstatus() {
         printf '  envstatus disabled\n'
         printf '  envstatus help\n\n'
         printf 'Config file: %s\n\n' "$_config_file"
-        printf 'Known tools: mise, node, cargo, platformio, opencode, claude, gh, direnv, kanban, hass, ssh-agent, homebrew, cloudflare, transmission, profile, starship, oh-my-zsh, vim-colors\n'
+        printf 'Known tools: mise, node, cargo, platformio, opencode, claude, gh, az, direnv, kanban, hass, ssh-agent, homebrew, cloudflare, transmission, profile, starship, oh-my-zsh, vim-colors\n'
     }
 
     _disable_tool() {
@@ -211,36 +211,53 @@ envstatus() {
         printf 'envstatus: config file %s\n' "$_config_file"
     }
 
+    _cleanup() {
+        unset -f _section _row _ok _info _warn _err _tool_msg
+        unset -f _is_known_tool _is_disabled _count_disabled_tools
+        unset -f _print_help _disable_tool _enable_tool _list_disabled_tools _cleanup
+    }
+
+    local _rc=0
     case "$_cmd" in
         status)
             ;;
         disable)
-            [ -n "${2:-}" ] || {
+            if [ -z "${2:-}" ]; then
                 _print_help >&2
+                _cleanup
                 return 2
-            }
+            fi
             _disable_tool "$2"
-            return $?
+            _rc=$?
+            _cleanup
+            return "$_rc"
             ;;
         enable)
-            [ -n "${2:-}" ] || {
+            if [ -z "${2:-}" ]; then
                 _print_help >&2
+                _cleanup
                 return 2
-            }
+            fi
             _enable_tool "$2"
-            return $?
+            _rc=$?
+            _cleanup
+            return "$_rc"
             ;;
         disabled)
             _list_disabled_tools
-            return $?
+            _rc=$?
+            _cleanup
+            return "$_rc"
             ;;
         help|-h|--help)
             _print_help
+            _cleanup
             return 0
             ;;
         *)
             printf 'envstatus: unknown command: %s\n\n' "$_cmd" >&2
             _print_help >&2
+            _cleanup
             return 2
             ;;
     esac
@@ -393,6 +410,20 @@ envstatus() {
             _ok  "gh"         "$(_tool_msg "$_gh_version" "$_gh_path")"
         else
             _err "gh"         "$(_tool_msg "missing" "-")"
+        fi
+    fi
+
+    local _az_path _az_version
+    if _is_disabled "az"; then
+        _info "az"        "disabled via local config"
+    else
+        _az_path=$(command -v az 2>/dev/null || true)
+        if [ -n "$_az_path" ]; then
+            _az_version=$(az --version 2>/dev/null | awk 'NR==1 {print $2}')
+            [ -z "$_az_version" ] && _az_version="unknown"
+            _ok  "az"         "$(_tool_msg "$_az_version" "$_az_path")"
+        else
+            _info "az"        "$(_tool_msg "not installed" "-")"
         fi
     fi
 
@@ -550,7 +581,7 @@ envstatus() {
         elif [ ! -d "$_cs_dir/.git" ]; then
             _err  "vim-colors" "not cloned — run install.sh"
         elif [ -z "$(ls -A "$_cs_dir/colors" 2>/dev/null)" ]; then
-            _err  "vim-colors" "colors dir empty — git submodule update --init"
+            _err  "vim-colors" "colors dir empty — run install.sh"
         elif [ -L "$_cs_link" ] && [ ! -e "$_cs_link" ]; then
             _err  "vim-colors" "vim/colors is a stale symlink — run install.sh"
         elif [ ! -e "$_cs_link" ]; then
@@ -588,21 +619,8 @@ envstatus() {
     fi
     if [ "$_ndisabled" -gt 0 ]; then
         printf '   %b %d disabled' "$_icon_info" "$_ndisabled"
-        [ "$_ndisabled" -gt 1 ] && printf 's'
     fi
     printf '\n%b%s%b\n\n' "$_col_dim" "$_sep" "$_col_stop"
 
-    unset -f _section _row _ok _info _warn _err _tool_msg
-    unset -f _is_known_tool _is_disabled _count_disabled_tools
-    unset -f _print_help _disable_tool _enable_tool _list_disabled_tools
-    unset _profile _hosttype _width _sep _nok _nwarn _nerr _ndisabled _cmd
-    unset _config_dir _config_file _tmp _tool _line
-    unset _col_bold _col_dim _col_stop _icon_ok _icon_info _icon_warn _icon_err
-    unset _uptime _uptime_raw _uptime_parsed _mise_data _mise_path _mise_version
-    unset _node_path _node_version
-    unset _cargo_path _cargo_version _piopath _platformio_win_home _pio_path _pio_version
-    unset _opencode_path _opencode_version _claude_path _claude_version _gh_path _gh_version
-    unset _direnv_path _direnv_version _kanban_bin_dir _kanban_path _kanban_version
-    unset _ssh_agent_comm _cf_creds _transmission_netrc _perms
-    unset _cs_dir _cs_link _actual _expected
+    _cleanup
 }

@@ -1,6 +1,7 @@
-#!/bin/bash
+# shellcheck shell=bash
 
 whereami() {
-    DOMAIN=$(hostname -f | sed -n -e 's/^.*\.\(.*\..*\)$/\1/p')
-    echo $DOMAIN
+    local domain
+    domain=$(hostname -f | sed -n -e 's/^.*\.\(.*\..*\)$/\1/p')
+    echo "$domain"
 }

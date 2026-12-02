@@ -1,11 +1,11 @@
-#!/bin/bash
+# shellcheck shell=bash
 
 countloc() {
-    TYPES="js htm* css less php phtml inc *sh py"
+    local types=(js "htm*" css less php phtml inc "*sh" py)
+    local ext
 
-    for EXT in $TYPES; do
-        echo -n "    $EXT: "
-        find . -type f -name '*.'"${EXT}"'' -print0 | xargs -0 cat | wc -l
-
+    for ext in "${types[@]}"; do
+        echo -n "    ${ext}: "
+        find . -type f -name "*.${ext}" -exec cat {} + | wc -l
     done
 }

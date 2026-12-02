@@ -1,18 +1,22 @@
-#!/bin/bash
+# shellcheck shell=bash
 
 git-checkout-date() {
-    if [ "x$1" == "x" ]; then 
+    if [ -z "${1:-}" ]; then
         echo "Usage: git-checkout-date <date> [<branch>]"
-        return
+        return 1
     fi
 
-    BRANCH=$2
-    [ "x$BRANCH" == "x" ] && BRANCH=$(git branch | sed -n '/\* /s///p')
-    [ "x$BRANCH" == "x" ] && return 
+    local branch="${2:-}"
+    local checksum
 
-    CHECKSUM=$(git rev-list -n 1 --before=$1 $BRANCH)
-    [ "x$CHECKSUM" == "x" ] && return
+    if [ -z "$branch" ]; then
+        branch=$(git rev-parse --abbrev-ref HEAD) || return 1
+    fi
+    [ -z "$branch" ] && return 1
 
-    echo input: $1 $BRANCH $CHECKSUM
-    git checkout $CHECKSUM
+    checksum=$(git rev-list -n 1 --before="$1" "$branch") || return 1
+    [ -z "$checksum" ] && return 1
+
+    echo "input: $1 $branch $checksum"
+    git checkout "$checksum"
 }
