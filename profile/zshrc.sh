@@ -4,6 +4,10 @@
 # @author Thomas Malt
 #
 
+# Keep the first occurrence on writes to PATH or its tied Zsh array.
+# shellcheck disable=SC2034
+typeset -U PATH path
+
 zmodload zsh/zprof
 # autoload -U compinit
 # compinit -i
